@@ -1,0 +1,8 @@
+# One NSE symbol per line. Lines starting with # are ignored.
+TCS
+INFY
+HINDUNILVR
+ITC
+ASIANPAINT
+PIDILITIND
+HDFCBANK

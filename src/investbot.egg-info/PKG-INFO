@@ -1,0 +1,13 @@
+Metadata-Version: 2.4
+Name: investbot
+Version: 0.1.0
+Summary: Manually-triggered Buffett-style fundamental analysis bot for NSE/BSE equities
+Requires-Python: >=3.11
+Requires-Dist: yfinance>=0.2.50
+Requires-Dist: pandas>=2.0
+Provides-Extra: groww
+Requires-Dist: growwapi; extra == "groww"
+Provides-Extra: kite
+Requires-Dist: kiteconnect; extra == "kite"
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"

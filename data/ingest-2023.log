@@ -1,0 +1,41 @@
+CF-FR-equities-01-04-2023-to-01-12-2026.csv: 28336 rows, 0 new filings, 28236 already in the database (skipped), 100 listed without an XBRL file
+Downloading/parsing 3697 new filing(s) with 4 parallel download(s) (~8 min)
+  100/3697  ok=84 errors=16
+  200/3697  ok=184 errors=16
+  300/3697  ok=284 errors=16
+  400/3697  ok=384 errors=16
+  500/3697  ok=484 errors=16
+  600/3697  ok=584 errors=16
+  700/3697  ok=684 errors=16
+  800/3697  ok=784 errors=16
+  900/3697  ok=884 errors=16
+  1000/3697  ok=984 errors=16
+  1100/3697  ok=1084 errors=16
+  1200/3697  ok=1184 errors=16
+  1300/3697  ok=1284 errors=16
+  1400/3697  ok=1384 errors=16
+  1500/3697  ok=1484 errors=16
+  1600/3697  ok=1584 errors=16
+  1700/3697  ok=1684 errors=16
+  1800/3697  ok=1784 errors=16
+  1900/3697  ok=1884 errors=16
+  2000/3697  ok=1984 errors=16
+  2100/3697  ok=2081 errors=19
+  2200/3697  ok=2181 errors=19
+  2300/3697  ok=2280 errors=20
+  2400/3697  ok=2380 errors=20
+  2500/3697  ok=2479 errors=21
+  2600/3697  ok=2579 errors=21
+  2700/3697  ok=2679 errors=21
+  2800/3697  ok=2778 errors=22
+  2900/3697  ok=2878 errors=22
+  3000/3697  ok=2978 errors=22
+  3100/3697  ok=3077 errors=23
+  3200/3697  ok=3177 errors=23
+  3300/3697  ok=3273 errors=27
+  3400/3697  ok=3372 errors=28
+  3500/3697  ok=3470 errors=30
+  3600/3697  ok=3567 errors=33
+  3697/3697  ok=3664 errors=33
+Filings by status: {'error': 33, 'ok': 17739, 'skipped': 10464}
+Dashboard: /Users/aaditeshkadu/Desktop/Dev Projects/Quant/reports/dashboard.html

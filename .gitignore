@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/investbot.db
+reports/
+.DS_Store
+data/xbrl/
+# SQLite database files
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm

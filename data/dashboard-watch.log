@@ -1,0 +1,2 @@
+Dashboard: /Users/aaditeshkadu/Desktop/Dev Projects/Quant/reports/dashboard.html
+Live tracking on: updating the dashboard's status every 5s (data rebuilt at most every 120s when it changed). Ctrl-C to stop.
