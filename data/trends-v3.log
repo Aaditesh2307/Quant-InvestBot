@@ -1,0 +1,62 @@
+Paper portfolio: 440 investable IMPROVING / DETERIORATING calls recorded at today's prices (`investbot paper` shows how they have done since).
+Data loaded: 2026-09-30 Second Quarter: 2395 companies; 2026-06-30 First Quarter: 2368 companies; 2026-03-31 Fourth Quarter: 2313 companies; 2025-12-31 Third Quarter: 2285 companies; 2025-09-30 Second Quarter: 2259 companies; 2025-06-30 First Quarter: 2210 companies; 2025-03-31 Fourth Quarter: 2167 companies; 2024-12-31 Third Quarter: 2079 companies …
+IMPROVING: 338 · IMPROVING (mixed): 460 · STABLE: 37 · MIXED: 1094 · DETERIORATING: 462 · INSUFFICIENT DATA: 4 · EXCLUDED: 114
+
+Symbol      Status      Trend      Score     Revenue  Rev Δ  Core profit Δ    Margin  Margin Δ  OCF/Profit  F-score  Mkt cap (cr)  P/E (TTM)  Flags                                    
+----------  ----------  ---------  -----  ----------  -----  -------------  --------  --------  ----------  -------  ------------  ---------  -----------------------------------------
+GULPOLY     OK          IMPROVING   +8.0     ₹615 cr    14%           132%      9.6%   +4.0 pp        129%      9/9           981        5.7                                           
+HINDZINC    OK          IMPROVING   +8.0  ₹15,093 cr    77%           142%     54.9%  +13.2 pp        112%      8/9       227,347       10.9                                           
+MANKIND     OK          IMPROVING   +8.0   ₹4,338 cr    17%            49%     21.6%   +2.6 pp        141%      6/9       113,575       50.5                                           
+MPSLTD      OK          IMPROVING   +8.0     ₹224 cr    15%            23%     30.2%   +2.3 pp        110%      5/9         3,383       18.3                                           
+RSYSTEMS    OK          IMPROVING   +8.0     ₹615 cr    23%            65%     15.5%   +4.3 pp        135%      5/9         2,865       12.9                                           
+AJANTPHARM  OK          IMPROVING   +7.5   ₹1,794 cr    33%            57%     27.9%   +6.8 pp        104%      3/9        41,437       32.9                                           
+AVTNPL      OK          IMPROVING   +7.5     ₹217 cr    36%           148%     17.7%  +10.0 pp         96%      7/9         1,623       16.0                                           
+BAJAJCON    OK          IMPROVING   +7.5     ₹333 cr    25%            69%     23.6%   +7.0 pp         80%      8/9         4,888       19.5                                           
+CAMS        OK          IMPROVING   +7.5     ₹414 cr    10%            14%     39.1%   +1.2 pp         98%      5/9        18,249       35.7                                           
+ELGIEQUIP   OK          IMPROVING   +7.5   ₹1,134 cr    17%             7%     14.0%   +1.7 pp        105%      6/9        18,026       39.6                                           
+GOKEX       OK          IMPROVING   +7.5   ₹1,113 cr    13%           164%      5.1%   +2.9 pp        380%      2/9         5,701       41.9                                           
+GPTHEALTH   OK          IMPROVING   +7.5     ₹136 cr    14%            37%     14.6%   +1.3 pp        122%      5/9         1,117       21.5                                           
+GVT&D       OK          IMPROVING   +7.5   ₹2,027 cr    32%            45%     26.5%   +1.5 pp        143%      8/9       109,282       76.1                                           
+HINDCOPPER  OK          IMPROVING   +7.5   ₹1,175 cr    64%           180%     55.9%  +22.7 pp         97%      9/9        39,179       26.6                                           
+MAYURUNIQ   OK          IMPROVING   +7.5     ₹283 cr    18%            43%     24.9%   +7.0 pp         86%      6/9         2,942       13.1                                           
+MRPL        OK          IMPROVING   +7.5  ₹35,590 cr    37%           175%      8.1%   +3.8 pp        211%      8/9        28,289        6.4                                           
+NAVINFLUOR  OK          IMPROVING   +7.5   ₹1,191 cr    57%            78%     30.6%   +3.0 pp         89%      8/9        54,886       60.3                                           
+PGHL        OK          IMPROVING   +7.5     ₹382 cr    18%            26%     38.2%   +3.1 pp         92%      8/9         9,614       25.3                                           
+SANDUMA     OK          IMPROVING   +7.5   ₹1,506 cr    22%            78%     21.5%   +3.7 pp        100%      6/9         7,811        9.3                                           
+TIMKEN      OK          IMPROVING   +7.5     ₹986 cr    28%            35%     15.7%   +1.3 pp        112%      6/9        22,349       49.3                                           
+WABAG       OK          IMPROVING   +7.5   ₹1,000 cr    20%            24%     12.3%   +1.8 pp        115%      6/9        11,515       26.7  6M to Sep 2025 owners' profit ₹198.9 cr …
+AUTOAXLES   OK          IMPROVING   +7.0     ₹663 cr    43%            68%     11.0%   +2.4 pp         81%      6/9         2,629       13.2                                           
+AVL         OK          IMPROVING   +7.0     ₹586 cr    28%            44%      5.5%   +0.1 pp        123%      4/9         6,996       48.5                                           
+BALRAMCHIN  OK          IMPROVING   +7.0   ₹1,876 cr    12%           104%      6.7%   +2.2 pp       >500%      4/9        14,753       35.2                                           
+CMPDI       OK          IMPROVING   +7.0     ₹593 cr    23%            62%     39.8%  +11.2 pp         88%        —        14,787          —                                           
+HERCULES    NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —      6/8             —          —                                           
+HINDMOTORS  NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —      4/9             —          —                                           
+INDUSFILA   NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —   -260.4%         —           —      3/8             —          —  2026-03-31 filing's amounts were 10^-1 o…
+JBFIND      NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —      2/8             —          —                                           
+JIKIND      NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —    -25.5%         —           —      4/9             —          —                                           
+JINDCOT     NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —      4/8             —          —                                           
+KSERASERA   NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —   -113.0%         —           —      4/9             —          —                                           
+MERCATOR    NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —        —             —          —                                           
+MOHOTAIND   NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —        —             —          —                                           
+OMKARCHEM   NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —      4/8             —          —                                           
+PODDARHOUS  NOT TRADED  EXCLUDED    +0.0      ₹-0 cr      —              —         —         —           —        —             —          —                                           
+RMCL        NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —      3/8             —          —  2026-06-30 filing's amounts were 10^-1 o…
+ROLTA       NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —      4/8             —          —                                           
+RUSHABEAR   NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —      4/8             —          —                                           
+SABEVENTS   NOT TRADED  EXCLUDED    +0.0       ₹1 cr      —              —    -15.0%         —           —      7/9             —          —                                           
+SECURCRED   NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —   -463.4%         —           —      6/9             —          —                                           
+SHIRPUR-G   NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —      2/9             —          —                                           
+SPTL        NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —        —             —          —                                           
+SRPL        NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —      4/8             —          —                                           
+TALWALKARS  NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —      4/8             —          —                                           
+TECHIN      NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —      2/8             —          —                                           
+VALUEIND    NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —      3/8             —          —                                           
+VISESHINFO  NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —  -1773.1%         —           —      2/9             —          —                                           
+VISUINTL    NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —        —             —          —                                           
+WINSOME     NOT TRADED  EXCLUDED    +0.0       ₹0 cr      —              —         —         —           —      3/9             —          —                                           
+
+(top 25 and bottom 25 shown; all 2509 in the report / spreadsheet)
+
+Report: /Users/aaditeshkadu/Desktop/Dev Projects/Quant/reports/2026-12-07/TRENDS.html
+Spreadsheet: /Users/aaditeshkadu/Desktop/Dev Projects/Quant/reports/2026-12-07/trends.csv
+Dashboard: /Users/aaditeshkadu/Desktop/Dev Projects/Quant/reports/dashboard.html

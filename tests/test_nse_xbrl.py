@@ -75,11 +75,14 @@ def test_owners_profit_zero_is_repaired_and_noted(ingested):
 def test_end_to_end_analysis_from_nse(ingested, tmp_path):
     rc = cli.main(["analyze", "TESTCO", "--fundamentals", "nse", "--price-source", "manual", "--db", str(ingested),
                    "--out", str(tmp_path / "out")])
-    # manual price file for TESTCO does not exist -> recorded NO SIGNAL (price failed), not a crash
-    assert rc == 1
+    # model v3: the company is still checked and typed, then rated NOT RATED with the rule that fired, not a crash
+    assert rc == 0
+    import json
     import sqlite3
-    row = sqlite3.connect(ingested).execute("SELECT signal, payload FROM runs").fetchone()
-    assert row[0] == "NO SIGNAL" and "price failed" in row[1]
+    row = sqlite3.connect(ingested).execute("SELECT signal, status, payload FROM runs").fetchone()
+    # the fixture's filings are from 2025, so rule 1 (stale data) fires before rule 2 (no price): the order is the design
+    assert row[0] == "NOT RATED" and row[1] in ("data", "untradable")
+    assert json.loads(row[2])["v3"]["rule"] in ("1", "2")
 
 
 def test_missing_symbol_message(tmp_path):

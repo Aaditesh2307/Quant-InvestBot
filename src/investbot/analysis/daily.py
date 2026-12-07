@@ -62,7 +62,7 @@ def snapshot_and_alerts(conn: sqlite3.Connection, day: date | None = None) -> li
             alerts.append((d, sym, "entered buy zone", price, bb, f"price {price:,.2f} <= buy-below {bb:,.2f} ({sig})"))
         if sa and price >= sa and (was_price is None or was_price < (p[4] or sa)):
             alerts.append((d, sym, "entered sell zone", price, sa, f"price {price:,.2f} >= sell-above {sa:,.2f} ({sig})"))
-        if p and p[1] != sig and sig in ("BUY", "SELL"):
+        if p and p[1] != sig and sig in ("BUY", "SELL", "EXPENSIVE", "AVOID"):
             alerts.append((d, sym, f"now {sig}", price, fv, f"{p[1]} -> {sig}"))
     if not prev:      # first snapshot: everything "entered"; keep only real signals to avoid noise
         alerts = [a for a in alerts if a[2].startswith("now") or a[2] == "entered buy zone"]

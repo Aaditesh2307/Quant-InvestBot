@@ -1,0 +1,44 @@
+# Principle 5: every threshold of the v3 rating lives here, never in code.
+# Change a value only with backtest evidence, and record the change in [changelog] with the date and the reason.
+
+[rules]
+# 1 Not rated: data         data confidence below this, or data stale
+min_confidence = "medium"     # high / medium / low
+# 2 Not rated: untradable   screen status NOT TRADED or SMALL / ILLIQUID (settings.toml [screen])
+# 3 Not rated: history      fewer than 3 annual periods (young)
+# 4 Avoid                   any red flag below
+# 5 Buy                     price <= value at buy_percentile growth AND quality >= min_quality AND trend not deteriorating
+buy_percentile = 10
+min_quality = 0.60
+# 6 Expensive               price >= value at expensive_percentile growth
+expensive_percentile = 75
+# 7 Watch                   price <= value at watch_percentile growth, but rule 5 failed on quality or trend
+watch_percentile = 50
+# 8 Hold                    everything else
+min_check_coverage = 0.6      # below this share of judged quality checks, quality counts as failed
+
+[red_flags]
+negative_equity = true
+profit_to_loss = true                 # latest full year a loss after a profitable year
+dividend_payout_above = 1.0           # dividends above 100% of profit ...
+dividend_payout_years = 2             # ... for this many years running, with falling cash (Accelya pattern)
+auditor_months = 12                   # qualified / adverse / disclaimer opinion in the last 12 months
+cash_conversion_below = 0.5           # operating cash flow below 50% of profit ...
+cash_conversion_years = 3             # ... three years running (operating and cyclical businesses only)
+cheap_book_falling_revenue = true     # price below book AND revenue falling (Patel Engineering pattern)
+# Promoter pledge (> 50% of promoter holding) is in the design but needs NSE's shareholding data, which this tool
+# does not download; it is reported as "not checked".
+
+[value]
+terminal_growth = 0.05        # nominal, after year 10
+years = 10                    # growth fades in a straight line to the terminal rate by this year
+fade = 0.5                    # after year 10, return on new capital fades halfway to the discount rate
+returns_cap = 1.00            # ROIC / ROE used for reinvestment never above this (TCS earns ~95%)
+returns_floor = 0.02
+cyclical_years = 7            # normalised margin: average over up to this many years
+max_unfunded_growth = 0.05    # growth possible without net reinvestment (prices, mix) = the terminal rate: floor of the funding cap
+
+[changelog]
+"2026-12-07c" = "backtest-v3 (13 dates, rule 3 ignored so all count; trained on the first 7 dates at 6M): buy 25th -> 10th percentile, expensive 90th -> 75th, quality 70% -> 60%. Buy minus Expensive excess return after costs: 6M train +3.9% -> +6.3%, unseen dates +4.6% -> +6.2%; 12M train +17.0% -> +22.3%, unseen +16.0% -> +17.1%. Report: reports/backtest/V3_BACKTEST.md"
+"2026-12-07b" = "returns cap 60% -> 100% and unfunded-growth floor 3% -> 5% (= terminal growth): the funding cap collapsed TCS and Jindal Drilling value ranges to a point"
+"2026-12-07" = "v3.0.0 initial thresholds from the design document (25th / 50th / 90th percentile, 70% quality)"

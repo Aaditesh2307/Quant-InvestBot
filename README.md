@@ -180,6 +180,35 @@ procurement and system. See the ChatGPT doc §3 and re-check SEBI's retail-algo 
   - Each `investbot trends` run records that day's investable calls. `investbot paper` shows how they have
     done since.
 
+## Model 3.0 (v3 design, Dec 2026): how a rating is made
+
+Ratings from NSE filings (`analyze`, `watchlist`, `rate-all`) use `src/investbot/v3/`. Every company passes five steps
+in the same order; every threshold is in `config/rating_rules.toml` (changes are recorded there with the evidence).
+
+1. **Data checks** (`v3/checks.py`): ten accounting identities (quarters add up to the year, balance sheet balances,
+   EPS matches profit, declared units, unit sanity, restatements, derived quarters, freshness, signs and ranges,
+   entity continuity) give a 0-100 score: 80+ high, 60-79 medium, below 60 low confidence. Each failure is logged in
+   the `dq_failures` table. Comparisons against a year the company later restated are flagged, not scored (Coal India).
+2. **Business type** (`v3/classify.py`, `config/industry_types.toml`, manual `config/type_overrides.toml`): lender
+   (justified price/book), financial (value driver on ROE), cyclical (normalised margin), young (implied growth only),
+   holding (not valued), operating (value driver on NOPAT). Each type has its own quality checklist.
+3. **Growth range** (`v3/growth.py`): base rates of revenue growth by size and prior growth from all NSE companies,
+   blended with the company's own record, at the 10th-90th percentiles; capped by what reinvestment can fund.
+4. **Value driver** (`v3/value.py`): V = NOPAT x (1 - g / RONIC) / (r - g), growth fading to 5% by year 10.
+   Values at each percentile give the value range; the growth the price implies is solved and stated in plain words.
+5. **Rulebook** (`v3/rules.py`), first match wins: 1 not rated (data) · 2 not rated (untradable) · 3 not rated
+   (fewer than 3 annual filings) · 4 Avoid (red flag) · 4b not rated (no method) · 5 Buy · 6 Expensive · 7 Watch · 8 Hold.
+
+**Golden tests** (`tests/test_golden.py`): the companies that exposed past bugs, on frozen data
+(`tests/golden/fixtures.json.gz`; refreeze on purpose only with `investbot golden-freeze`). When a rating looks wrong,
+add the company with the expected output there first, then fix the general rule.
+
+**Calibration** (`investbot backtest-v3`, report `reports/backtest/V3_BACKTEST.md`): every company re-rated at 13
+past dates with only the data known then; rating groups vs the top-500 cap-weighted index after 0.75% costs; thresholds
+chosen on the first 60% of dates and adopted only if they also win by 1 pp on the later dates. The 7 Dec 2026 run moved
+Buy to the 10th-percentile value, Expensive to the 75th and the quality bar to 60%. Caveat: the XBRL history starts at
+FY23, so nobody has 3 annual filings before mid-2025; the calibration counts earlier dates as if rule 3 did not apply.
+
 ## Valuation model 2.1 (Accelya review, Dec 2026)
 
 Model 2.0 rated Accelya a BUY at ₹1,901 against a price of ₹947. Model 2.1 rates it HOLD, fairly valued, at ₹895.
@@ -221,6 +250,9 @@ they need NSE's internal announcements API, which this tool does not use.
 
 ## Known limitations (read before trusting a number)
 
+- v3: the filings carry no comparison columns, so a restated prior year cannot be rebuilt; promoter pledges, order
+  books and corporate announcements are not available (pledge is reported as "not checked"); holding companies are not
+  valued. About 73% of rated companies come out Expensive with a 5% terminal growth and 11-13.5% discount rates.
 - Yahoo provides ~4–5 years with no filing dates or restatements. Not point-in-time, so it is **not valid for
   backtesting**. Buffett would want 10 years; use manual JSON for that.
 - Statement basis is assumed consolidated. Verify for holding companies.

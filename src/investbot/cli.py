@@ -61,9 +61,31 @@ def run_symbols(symbols: list[str], args) -> int:
             local.pprov = get_price_provider(args.price_source)
         return local.store, local.fprov, local.pprov
 
+    v3 = args.fundamentals == "nse" and str(settings.get("model_version", "")).startswith("3")
+
+    def work_v3(sym: str, st, pprov) -> dict:
+        """Model v3 (NSE filings only): data checks, business type, growth range, value driver, rulebook."""
+        from .nse.series import NoFilings
+        from .v3 import engine as v3engine
+        try:
+            q = pprov.get_price(sym, args.exchange)
+            px, px_date = q.price, q.as_of.date().isoformat()
+        except TransientError as e:
+            return {"transient": True, "symbol": sym, "reason": str(e)}
+        except Exception:
+            px, px_date = None, None          # the engine falls back to the bhavcopy close
+        try:
+            return v3engine.analyze(st.conn, sym, px, px_date, settings, now=now)
+        except NoFilings as e:
+            return failed_result(sym, args.exchange, "fundamentals", str(e), settings, now)
+        except Exception as e:  # one company's numbers must not abort the run
+            return failed_result(sym, args.exchange, "analysis", f"{type(e).__name__}: {e}", settings, now)
+
     def work(raw: str) -> dict:
         sym = raw.strip().upper()
         st, fprov, pprov = providers()
+        if v3:
+            return work_v3(sym, st, pprov)
         try:
             f = _load_fundamentals(sym, args, st, fprov, settings)
         except TransientError as e:
@@ -92,6 +114,11 @@ def run_symbols(symbols: list[str], args) -> int:
         except Exception:
             last_import = None
         since = max(since, last_import or "")
+        # a changed threshold or setting also makes every earlier rating stale
+        for cf in ("rating_rules.toml", "settings.toml"):
+            cp = PROJECT_ROOT / "config" / cf
+            if cp.exists():
+                since = max(since, datetime.fromtimestamp(cp.stat().st_mtime, timezone.utc).isoformat())
         fresh = {r[0] for r in store.conn.execute(
             "SELECT symbol FROM runs WHERE run_at >= ? AND model_version = ? AND payload NOT LIKE '%\"failed\": true%' "
             "AND coalesce(json_extract(payload,'$.company.source'),'') LIKE ?",
@@ -128,6 +155,9 @@ def run_symbols(symbols: list[str], args) -> int:
             prev = store.last_run(sym, args.exchange)
             path = write_report(result, out_dir, prev)
             store.save_run(result, str(path))
+            if result.get("v3"):
+                from .v3.checks import log_result
+                log_result(store.conn, result)
             results.append(result)
             if total <= 60 or n % 25 == 0 or n == total:
                 print(f"  [{n}/{total}] {sym:<12} {rating_label(result)}", flush=True)
@@ -314,16 +344,16 @@ def cmd_calibrate(args) -> int:
     rows = [dict(r) for r in store.conn.execute(
         f"SELECT symbol, signal, status FROM runs r WHERE id = (SELECT MAX(id) FROM runs WHERE symbol=r.symbol) "
         f"AND symbol IN ({','.join('?' * len(syms))})", syms)]
-    rated = [r for r in rows if r["signal"] in ("BUY", "HOLD", "SELL", "AVOID")]
+    rated = [r for r in rows if r["signal"] in ("BUY", "WATCH", "HOLD", "EXPENSIVE", "SELL", "AVOID")]
     counts = {}
     for r in rows:
         counts[r["signal"]] = counts.get(r["signal"], 0) + 1
     n = len(rated) or 1
-    sell, buy = counts.get("SELL", 0) / n, counts.get("BUY", 0) / n
+    sell, buy = (counts.get("SELL", 0) + counts.get("EXPENSIVE", 0)) / n, counts.get("BUY", 0) / n
     sig = settings["signal"]
     problems = []
     if sell > sig["calibration_max_sell_share"]:
-        problems.append(f"{sell:.0%} of rated large caps are SELL (limit {sig['calibration_max_sell_share']:.0%}): "
+        problems.append(f"{sell:.0%} of rated large caps are SELL / EXPENSIVE (limit {sig['calibration_max_sell_share']:.0%}): "
                         "assumptions are probably too harsh")
     if buy > sig["calibration_max_buy_share"]:
         problems.append(f"{buy:.0%} are BUY (limit {sig['calibration_max_buy_share']:.0%}): assumptions probably too generous")
@@ -724,6 +754,8 @@ def build_parser() -> argparse.ArgumentParser:
     gp = sub.add_parser("gaps", parents=[common], help="which reporting periods are missing (overall and per company)")
     gp.add_argument("--top", type=int, default=25, help="companies with gaps to print")
     gp.add_argument("--out", default=str(PROJECT_ROOT / "reports"))
+    sub.add_parser("backtest-v3", parents=[common], help="point-in-time backtest of the v3 ratings and threshold check")
+    sub.add_parser("golden-freeze", parents=[common], help="freeze the golden companies' data to tests/golden (on purpose only)")
     db_ = sub.add_parser("dashboard", parents=[common], help="rebuild reports/dashboard.html (trend + rating + filters)")
     db_.add_argument("--open", action="store_true", help="open it in the browser")
     db_.add_argument("--watch", action="store_true",
@@ -762,6 +794,19 @@ def main(argv: list[str] | None = None) -> int:
             return run_symbols(all_symbols(Store(args.db)), args)
         if args.cmd == "history":
             return cmd_history(args)
+        if args.cmd == "backtest-v3":
+            from .analysis.backtest import default_out
+            from .v3 import backtest as VB
+            st = Store(args.db)
+            rows = VB.run(st.conn)
+            summ = VB.summarise(rows)
+            print(f"Report: {VB.write_report(rows, summ, default_out())}")
+            print("Recommended thresholds:", summ["recommendation"] or "keep current (no candidate won on unseen dates)")
+            return 0
+        if args.cmd == "golden-freeze":
+            from .v3 import golden
+            print(f"Froze {len(golden.GOLDEN)} golden companies to {golden.freeze(Store(args.db).conn)}")
+            return 0
         if args.cmd == "nse-ingest":
             return cmd_nse_ingest(args)
         if args.cmd == "nse-coverage":

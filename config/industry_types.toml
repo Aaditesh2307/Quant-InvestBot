@@ -1,0 +1,25 @@
+# Principle 2: NSE industry label (Nifty Total Market constituents, ~750 companies) -> business type.
+# Anything not listed is an operating business. Companies outside the index are typed from their numbers
+# (src/investbot/v3/classify.py) and from config/type_overrides.toml.
+# Types: lender, financial, cyclical, holding, operating ("young" is decided from the number of annual filings).
+
+[industry]
+"Financial Services" = "financial"          # lenders inside it are found from the filing format and interest income
+"Metals & Mining" = "cyclical"
+"Oil Gas & Consumable Fuels" = "cyclical"
+"Construction Materials" = "cyclical"       # cement
+"Forest Materials" = "cyclical"             # paper and pulp
+
+[name]
+# Company-name words that mark a commodity business outside the index list (sugar, steel, cement, ...).
+cyclical = ["SUGAR", "CHINI", "STEEL", "CEMENT", "ISPAT", "ALLOYS", "FERRO", "COAL", "PAPER", "METAL", "MINING", "TEA ESTATE"]
+
+[numbers]
+lender_interest_share = 0.50     # interest earned above this share of revenue -> lender
+lender_finance_cost_share = 0.40 # Financial Services company whose finance cost is above this share of revenue -> lender
+holding_investment_share = 0.60  # investments above this share of assets ...
+holding_max_revenue_to_assets = 0.05   # ... and revenue below this share of assets -> holding company
+young_max_annuals = 2            # fewer than 3 annual periods -> young
+cyclical_margin_swing = 0.06     # standard deviation of annual operating margin above 6 points -> cyclical
+cyclical_min_years = 3
+cyclical_min_revenue_cr = 100   # only real-sized businesses

@@ -1,0 +1,6 @@
+# Principle 2, step 3: hand corrections for companies the industry list and the number rules get wrong.
+# Format: SYMBOL = "type"   (lender, financial, cyclical, holding, operating)
+# Add a reason as a comment. Review the 100 largest companies once, then only new listings.
+
+[overrides]
+COALINDIA = "cyclical"     # coal prices and volumes: one good year is not permanent (golden test)

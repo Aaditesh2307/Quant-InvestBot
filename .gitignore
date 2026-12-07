@@ -3,7 +3,7 @@ __pycache__/
 *.pyc
 .env
 data/investbot.db
-reports/
+/reports/
 .DS_Store
 data/xbrl/
 # SQLite database files

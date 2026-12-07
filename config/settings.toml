@@ -1,5 +1,5 @@
 # All valuation assumptions live here and are stored with every run (reproducibility).
-model_version = "2.1.1"  # 2.1.1: owner earnings normalised on margin x latest revenue, maintenance capex <= 2x D&A. 2.1: lower-of growth (0-2% if EPS shrinks), terminal <= base growth, lease-adjusted owner earnings, growth ladder, BUY gates (confidence, growth checks, conservative value, dividends, margin trend)
+model_version = "3.0.0"  # 3.0: five principles (data checks, business types, growth ranges, value driver, ordered rulebook; config/rating_rules.toml). 2.1.1: owner earnings normalised on margin x latest revenue, maintenance capex <= 2x D&A. 2.1: lower-of growth (0-2% if EPS shrinks), terminal <= base growth, lease-adjusted owner earnings, growth ladder, BUY gates (confidence, growth checks, conservative value, dividends, margin trend)
 
 [valuation]
 # INR cost of equity = 10y G-sec (~6.5%) + equity risk premium. Set per company by risk tier (below);

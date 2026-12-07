@@ -6,7 +6,7 @@ import re
 import sqlite3
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 
 from .mapping import MAPS, PATTERN_FIELDS, SUM_FIELDS
 
@@ -171,6 +171,47 @@ def unit_errors(rows, chosen) -> dict:
     return out
 
 
+def _months_back(iso: str, n: int) -> str:
+    """Last day of the month n months before the month of iso (quarter-ends: 2025-03-31, 3 -> 2024-12-31)."""
+    d = date.fromisoformat(iso)
+    y, m = d.year, d.month - n
+    while m <= 0:
+        y, m = y - 1, m + 12
+    nxt = date(y + (m == 12), m % 12 + 1, 1)
+    return (nxt - timedelta(days=1)).isoformat()
+
+
+def mislabelled_quarters(rows) -> dict:
+    """{(xbrl_url, start, end): true_start} for a last quarter filed under a six-month context.
+
+    Verified: Balkrishna's FY2025 annual filing reports its Jan-Mar 2025 quarter (Rs 2,752 cr) under an Oct 2024-Mar
+    2025 context next to the full year (Rs 10,447 cr); the nine months were Rs 7,695 cr: 10,447 - 7,695 = 2,752.
+    Read as a half-year it would be compared with real half-years and look like a collapse. 242 filings of 99
+    companies had this. The test: in a filing that also holds a full year ending the same day, a ~6-month revenue
+    equal to the year minus the 9-month year-to-date (any filing; within 2%), or below 35% of the year (a real
+    second half is about half the year)."""
+    rev_el = ("RevenueFromOperations", "Income")
+    by_url = defaultdict(dict)
+    ytd = {}
+    for f in rows:
+        if f["element"] in rev_el and not f["instant"] and f["start_date"] and f["value"] is not None:
+            by_url[f["xbrl_url"]][(f["start_date"], f["end_date"])] = f["value"]
+            ytd[(f["start_date"], f["end_date"])] = f["value"]
+    out = {}
+    for u, per in by_url.items():
+        for (s, e), v in per.items():
+            if not 175 <= days(s, e) <= 190:
+                continue
+            fy = next(((s0, fv) for (s0, e0), fv in per.items() if e0 == e and 350 <= days(s0, e0) <= 380), None)
+            if not fy or not fy[1] or fy[1] <= 0:
+                continue
+            nine = ytd.get((fy[0], _months_back(e, 3)))
+            quarter = (nine is not None and abs(fy[1] - nine - v) <= 0.02 * fy[1]) or (nine is None and 0 < v < 0.35 * fy[1])
+            if quarter:
+                out[(u, s, e)] = (date.fromisoformat(_months_back(e, 3)) + timedelta(days=1)).isoformat()
+    return out
+
+
 def load(conn: sqlite3.Connection, symbol: str, as_of: str | None = None) -> Series:
     """as_of (ISO date): only filings NSE had published by then (point-in-time, for backtests)."""
     from .universe import resolve
@@ -193,7 +234,18 @@ def load(conn: sqlite3.Connection, symbol: str, as_of: str | None = None) -> Ser
     if comp and comp.formerly:
         notes.append(f"Filings under former symbol(s) {', '.join(comp.formerly)} included (same company).")
     if not has_cons and any(f["consolidated"] for f in filings):
-        notes.append("Consolidated filings exist but not for the latest period; standalone used for all periods.")
+        notes.append("Consolidated filings exist but not for the latest period; standalone used for the periods it covers.")
+    # Basis switch: a company that stopped (3M India, 2024) or started (ABB, 2025) consolidating would lose every
+    # year before the switch. Periods the chosen basis does not cover come from the other basis; its figures never
+    # override the chosen basis (a group with large subsidiaries that switches shows up in the continuity check).
+    covered = {f["period_ended"] for f in chosen.values()}
+    secondary = {f["xbrl_url"]: f for f in filings if f["xbrl_url"] not in chosen and f["period_ended"] not in covered}
+    if secondary:
+        ends = sorted({f["period_ended"] for f in secondary.values()})
+        notes.append(f"Basis switch: {len(ends)} earlier period(s) ({ends[0]} to {ends[-1]}) only filed "
+                     f"{'standalone' if has_cons else 'consolidated'}; used to extend the history (not like-for-like if "
+                     "subsidiaries are material).")
+        chosen = {**chosen, **secondary}
     rows = conn.execute(f"SELECT * FROM xbrl_facts WHERE dimensional=0 AND value IS NOT NULL "
                         f"AND xbrl_url IN ({','.join('?' * len(chosen))})", tuple(chosen)).fetchall()
     fix = unit_errors(rows, chosen)
@@ -201,9 +253,21 @@ def load(conn: sqlite3.Connection, symbol: str, as_of: str | None = None) -> Ser
         f = chosen[u]
         notes.append(f"Unit error repaired: {f['period_ended']} {f['relating_to']} filing's amounts were 10^{k:+d} off the "
                      f"company's other filings (declared rounding not trustworthy); divided by 10^{k}.")
+    relabel = mislabelled_quarters(rows)
+    for (u, s, e), s_new in relabel.items():
+        notes.append(f"Period label repaired: the {chosen[u]['period_ended']} filing labels its last quarter {s} to {e}; "
+                     f"its figures are the quarter {s_new} to {e} (they equal the year minus the nine months)")
     dur, inst = defaultdict(list), defaultdict(list)
+    rows = sorted(rows, key=lambda f: f["xbrl_url"] in secondary)          # chosen-basis facts first
+    primary_keys = set()
     for f in rows:
         u = f["xbrl_url"]
+        key = (f["element"], f["end_date"]) if f["instant"] else (f["element"], f["start_date"], f["end_date"])
+        if u in secondary:
+            if key in primary_keys:
+                continue
+        else:
+            primary_keys.add(key)
         when = chosen[u]["disseminated"] or ""
         v = f["value"]
         if u in fix and not _NON_MONEY.search(f["element"]):
@@ -211,7 +275,8 @@ def load(conn: sqlite3.Connection, symbol: str, as_of: str | None = None) -> Ser
         if f["instant"]:
             inst[(f["element"], f["end_date"])].append((when, v))
         else:
-            dur[(f["element"], f["start_date"], f["end_date"])].append((when, v))
+            s = relabel.get((u, f["start_date"], f["end_date"]), f["start_date"])
+            dur[(f["element"], s, f["end_date"])].append((when, v))
     latest = max(chosen.values(), key=lambda f: (f["period_ended"], f["disseminated"] or ""))
     name = conn.execute("SELECT text FROM xbrl_facts WHERE xbrl_url=? AND element='NameOfTheCompany' LIMIT 1",
                         (latest["xbrl_url"],)).fetchone()

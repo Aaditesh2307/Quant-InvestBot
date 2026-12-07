@@ -121,6 +121,7 @@ class Trend:
     ocf_ratio: float | None = None   # operating cash flow / net profit, latest half-year or year
     unit_fixes: dict = field(default_factory=dict)
     formerly: list[str] = field(default_factory=list)
+    restated: dict = field(default_factory=dict)   # (FY start, FY end) -> restated / sum of filed quarters
 
 
 # Flags that take a company out of the ranked lists until a human has looked (the numbers may not be like-for-like).
@@ -214,6 +215,8 @@ def build(sr: Series) -> Trend:
     t.unit_fixes = dict(getattr(sr, "unit_fixes", {}) or {})
     comp = getattr(sr, "company", None)
     t.formerly = list(comp.formerly) if comp else []
+    from ..v3.checks import restated_spans
+    t.restated = restated_spans(sr)
     _judge(t)
     return t
 
@@ -299,10 +302,19 @@ def _judge(t: Trend) -> None:
             ref, how, short = (prev[0], "the previous quarter (sequential)", "QoQ") if prev else (None, "", "")
         t.compare = {"against": how, "ref": ref}
         how = short
+        restated = next((r for (s0, e0), r in t.restated.items() if ref is not None and s0 <= ref.end <= e0), None)
+        if ref is not None and restated is not None:
+            _flag(t, "restated", f"The comparison quarter ({ref.label}) lies in a year the company later restated: the year's "
+                                 f"revenue was refiled {restated - 1:+.0%} above its four quarters. The restated quarter is not "
+                                 "in the XBRL (no comparative columns), so the % change is on the old basis and not scored")
         if ref is not None:
             # Revenue
             rg = change(q.revenue, ref.revenue)
-            if ref.revenue is not None and q.revenue is not None and _small_base(q.revenue, ref.revenue):
+            if restated is not None and rg is not None:
+                sig.append((0, f"Revenue {rg:+.0%} vs {how} on the pre-restatement basis (year restated "
+                               f"{restated - 1:+.0%}: not scored)"))
+                rg = None
+            elif ref.revenue is not None and q.revenue is not None and _small_base(q.revenue, ref.revenue):
                 _flag(t, "small-base", f"Revenue {cr(q.revenue)} vs {cr(ref.revenue)} ({how}): base too small for a % change")
                 sig.append((0, f"Revenue {cr(q.revenue)} vs {cr(ref.revenue)} {how} (small base: % not scored)"))
                 rg = None
@@ -342,6 +354,9 @@ def _judge(t: Trend) -> None:
                 elif pg is not None and base > 0 and abs(pg) > BIG_MOVE:
                     _flag(t, "big-move", f"{lab} {pg:+.0%} {how}: above ±{BIG_MOVE:.0%}, check the filing before trusting it")
                     sig.append((0, f"{lab} {pg:+.0%} vs {how} (above ±{BIG_MOVE:.0%}: flagged for review, not scored)"))
+                    pg = None
+                elif pg is not None and base > 0 and restated is not None:
+                    sig.append((0, f"{lab} {pg:+.0%} vs {how} on the pre-restatement basis (not scored)"))
                     pg = None
                 elif pg is not None and base > 0:
                     sig.append((wp if pg > MOVE else -wp if pg < -MOVE else 0, f"{lab} {pg:+.0%} vs {how}"
