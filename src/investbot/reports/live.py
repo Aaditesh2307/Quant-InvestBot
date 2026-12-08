@@ -168,6 +168,8 @@ def serve(db_path, port: int = 8765, interval: float = 5.0, open_browser: bool =
     db_path = Path(db_path)
     page, _, live_js = out_paths(db_path)
     write(db_path)
+    from .company import write_page
+    write_page(page.parent)
 
     class Handler(http.server.SimpleHTTPRequestHandler):
         def do_GET(self):
@@ -176,6 +178,25 @@ def serve(db_path, port: int = 8765, interval: float = 5.0, open_browser: bool =
                 self.send_response(302)
                 self.send_header("Location", "/" + page.name)
                 self.end_headers()
+                return
+            if path.startswith("/api/"):     # company pages: built on request from the database
+                from urllib.parse import unquote
+                from .company import payload, symbols
+                try:
+                    if path == "/api/symbols":
+                        code, data = 200, symbols(db_path)
+                    elif path.startswith("/api/company/"):
+                        code, data = payload(db_path, unquote(path[len("/api/company/"):]))
+                    else:
+                        code, data = 404, {"error": "unknown endpoint"}
+                except Exception as e:
+                    code, data = 500, {"error": f"{type(e).__name__}: {e}"}
+                body = json.dumps(data, default=str, separators=(",", ":")).encode()
+                self.send_response(code)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
                 return
             if path == "/" + live_js.name:   # always fresh, straight from the database
                 body = ("window.__ibLive&&window.__ibLive(" + json.dumps(status(db_path), separators=(",", ":")) + ");").encode()

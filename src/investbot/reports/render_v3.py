@@ -52,8 +52,15 @@ def build_blocks_v3(r: dict, prev: dict | None = None) -> list[tuple]:
         b.append(("p", f"**Quality checklist for this type: {q['passed']}/{q['evaluated']} judged checks passed "
                        f"({pct(q['score'], 0)})**" + (f"; not used for this type: {', '.join(q.get('skipped_for_type') or [])}"
                                                       if q.get("skipped_for_type") else "")))
-        fmt = lambda ch: "—" if ch["value"] is None else (num(ch["value"]) if "equity" in ch["name"].lower() and "Return" not in ch["name"]
-                                                          or "CV" in ch["name"] else pct(ch["value"]))
+        def fmt(ch):
+            n = ch["name"].lower()
+            if ch["value"] is None:
+                return "—"
+            if "coverage" in n:
+                return mult(ch["value"])
+            if ("equity" in n and "return" not in n and "roe" not in n) or "cv" in n:
+                return num(ch["value"])
+            return pct(ch["value"])
         b.append(("table", ["Check", "Value", "Rule", "Result"],
                   [[ch["name"], fmt(ch), ch["rule"], "N/A" if ch["passed"] is None else "PASS" if ch["passed"] else
                     ("FAIL (critical)" if ch.get("critical") else "FAIL")] for ch in q["checks"]]))

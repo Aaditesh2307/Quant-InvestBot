@@ -167,6 +167,8 @@ def write(db_path: Path | None = None, out: Path | None = None) -> Path:
     rc = _rules()["rules"]
     tpl = (TEMPLATE.replace("__BUYP__", f"{rc['buy_percentile']}th").replace("__EXPP__", f"{rc['expensive_percentile']}th")
            .replace("__MINQ__", f"{rc['min_quality']:.0%}").replace("__WATCHP__", f"{rc['watch_percentile']}th"))
+    from .company import write_page
+    write_page(page.parent)
     _atomic(page, tpl.replace("__DATAJS__", data_js.name).replace("__LIVEJS__", out_paths(db_path, out)[2].name))
     from .live import write_live
     write_live(db_path)
@@ -513,7 +515,7 @@ function detail(sym){
     ${r.rule?`<div class="kv"><div>Rule fired<b>${esc(r.rule)}</b></div><div>Business type<b>${esc(r.btype||"—")}</b></div><div>Value range<b>${r.vlo!=null?rs(r.vlo)+" – "+rs(r.vhi):"—"}</b></div><div>Data confidence<b>${esc(r.conf)} (${r.dqs??"—"}/100)</b></div></div>
     ${r.line?`<div class="note"><b>Growth the price assumes:</b> ${esc(r.line)}${r.ipct!=null?` (${r.ipct}th percentile of its growth range)`:""}</div>`:""}
     ${(r.dqf||[]).length?`<div class="note"><b>Failed data checks:</b><br>${r.dqf.map(esc).join("<br>")}</div>`:""}`:""}
-    <div class="note">${esc(r.why)}<br>${r.fv!=null?`Data: ${esc(r.src)} annual results to ${esc(r.per)} · ${esc(r.tier||"default")} tier, discount rate ${r.rate!=null?(r.rate*100).toFixed(1)+"%":"—"} · base growth ${pct(r.bg,1)} · growth the price implies ${pct(r.impl,1)} · `:""}model ${esc(r.mv)}<br>Rated ${esc(r.at)} · confidence ${esc(r.conf)}${r.rep?` · <a href="file://${encodeURI(r.rep).replace(/\.md$/,".html")}">full report</a>`:""}</div>`
+    <div class="note">${esc(r.why)}<br>${r.fv!=null?`Data: ${esc(r.src)} annual results to ${esc(r.per)} · ${esc(r.tier||"default")} tier, discount rate ${r.rate!=null?(r.rate*100).toFixed(1)+"%":"—"} · base growth ${pct(r.bg,1)} · growth the price implies ${pct(r.impl,1)} · `:""}model ${esc(r.mv)}<br>Rated ${esc(r.at)} · confidence ${esc(r.conf)} · <a href="company.html?s=${encodeURIComponent(c.s)}" target="_blank">full report</a></div>`
     :`<div class="note">Not valued: ${esc(c.need)}</div>`;
   const srcNote=r&&r.src==="Yahoo"?`<div class="note">Valued from <b>Yahoo</b> annual results because the imported NSE files hold no recent annual results for this company (${c.yrs} annual period(s) from NSE). Import the 31-Mar results CSV and it switches to official NSE data automatically.</div>`:"";
   p.innerHTML=`<button class="btn x" onclick="document.getElementById('panel').classList.remove('open')">Close ✕</button>

@@ -180,6 +180,13 @@ procurement and system. See the ChatGPT doc §3 and re-check SEBI's retail-algo 
   - Each `investbot trends` run records that day's investable calls. `investbot paper` shows how they have
     done since.
 
+## Company pages
+
+There is one company page, not a file per company: run `investbot dashboard --serve` and open
+http://127.0.0.1:8765/company.html?s=TCS (or click "full report" in the dashboard). The server builds the report on
+request from the latest rating and filings in the database (tabs: rating, trend, past ratings; type a symbol to
+switch; old symbols open the renamed company). Rating runs write only `reports/<date>/SUMMARY.html`.
+
 ## Model 3.0 (v3 design, Dec 2026): how a rating is made
 
 Ratings from NSE filings (`analyze`, `watchlist`, `rate-all`) use `src/investbot/v3/`. Every company passes five steps

@@ -28,3 +28,17 @@ def test_run_saved_and_report_written(tmp_path, settings):
     r2 = analyze(make_company(), quote(400), settings, NOW)
     md = write_report(r2, tmp_path / "out2", store.last_run("TESTCO", "NSE")).with_suffix(".md").read_text()
     assert "Change since last run" in md
+
+
+def test_company_page_is_built_from_the_database(tmp_path, settings):
+    """One dynamic page: /api/company/<SYM> builds the report from the latest run; no file per company."""
+    from investbot.reports import company
+    store = Store(tmp_path / "t.db")
+    store.save_run(analyze(make_company(), quote(500), settings, NOW), None)
+    code, body = company.payload(tmp_path / "t.db", "testco")
+    assert code == 200 and body["symbol"] == "TESTCO" and body["rating"] and len(body["history"]) == 1
+    assert body["rating"][0][0] == "h1"
+    code, body = company.payload(tmp_path / "t.db", "NOPE")
+    assert code == 404
+    page = company.write_page(tmp_path)
+    assert "api/company/" in page.read_text() and not list(tmp_path.glob("TESTCO*"))

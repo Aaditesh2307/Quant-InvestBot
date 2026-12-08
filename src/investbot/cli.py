@@ -11,7 +11,7 @@ from .analysis.engine import failed_result
 from .config import PROJECT_ROOT, load_dotenv, load_settings
 from .providers import ProviderError, get_fundamentals_provider, get_price_provider
 from .providers.base import TransientError
-from .reports import render_summary, write_report
+from .reports import render_summary
 from .reports.render import SUMMARY_HEADERS, pct, rating_label, rs, sort_results, summary_row
 from .storage import Store
 
@@ -152,9 +152,7 @@ def run_symbols(symbols: list[str], args) -> int:
                 continue
             sym = result["company"]["symbol"]
             failures += bool(result.get("failed"))
-            prev = store.last_run(sym, args.exchange)
-            path = write_report(result, out_dir, prev)
-            store.save_run(result, str(path))
+            store.save_run(result, None)     # the company page is built on request (dashboard --serve)
             if result.get("v3"):
                 from .v3.checks import log_result
                 log_result(store.conn, result)
@@ -172,7 +170,12 @@ def run_symbols(symbols: list[str], args) -> int:
     print_table(results)
     if results:
         summary = render_summary(results, out_dir)
-        print(f"\nReports: {out_dir}\nSummary: {summary}")
+        print(f"\nSummary: {summary}")
+        if len(results) <= 10:
+            from urllib.parse import quote as _q
+            print("Company pages (with `investbot dashboard --serve` running):")
+            for r in results:
+                print(f"  http://127.0.0.1:8765/company.html?s={_q(r['company']['symbol'])}")
     if failures:
         print(f"{failures} symbol(s) could not be analyzed; they are recorded as NO SIGNAL with the reason.")
     refresh_dashboard(args.db)
@@ -474,7 +477,7 @@ def cmd_trends(args) -> int:
     from .analysis.trends import build
     from .nse import series
     from .reports.render import render_markdown
-    from .reports.trend_render import SUMMARY_HEADERS as TH, detail_blocks, sort, summary_row, write_detail, write_summary
+    from .reports.trend_render import SUMMARY_HEADERS as TH, detail_blocks, sort, summary_row, write_summary
     store = Store(args.db)
     from .nse import store as nse_store
     conn = sqlite3.connect(store.path)
@@ -506,7 +509,7 @@ def cmd_trends(args) -> int:
     if len(syms) == 1 and trends:
         t = trends[0]
         print(render_markdown(detail_blocks(t)))
-        print(f"Report: {write_detail(t, out_dir)}")
+        print(f"Report: http://127.0.0.1:8765/company.html?s={t.symbol} (investbot dashboard --serve)")
         return 0
     note = ("Data loaded: " + "; ".join(f"{pe} {rt or ''}: {n} companies" for pe, rt, n in periods[:8])
             + (" …" if len(periods) > 8 else ""))
